@@ -108,7 +108,8 @@ nav button[aria-pressed=false]:hover{background:#edf3ed}
 .protocolPage .number{position:absolute;top:9mm;left:0;right:0;text-align:center}
 .protocolPage .annex{margin-left:90mm;font-size:11pt;line-height:1.1}
 .protocolPage .title{text-align:center;font-weight:bold;margin:0 0 6mm}
-.protocolPage .annex+.title{margin-top:5mm}
+.protocolPage .institution{font-weight:bold;text-align:center;text-wrap:balance;line-height:1.18}
+.protocolPage .annex+.title,.protocolPage .institution+.title{margin-top:5mm}
 #showAnnex{width:18px;min-height:18px;margin:0;accent-color:var(--green)}
 .protocolPage .topic{font-weight:bold;text-align:center;margin:5mm 0 3mm}
 .protocolPage .part{margin-top:4mm}
@@ -585,15 +586,20 @@ function paginate({present,absent}){
   content.append(el);
   if(!fits()){newPage();content.append(el)}
  }
- if($('showAnnex').checked){
+ const schoolName=clean($('institution'))||'…';
+ const fullForm=$('showAnnex').checked;
+ if(fullForm){
   const annex=make('div','','annex');
   annex.append(make('p','Додаток 2'),make('p','до Положення про індивідуальну форму здобуття повної загальної середньої освіти'),make('p','(пункт 4 розділу ІІ)'));
   content.append(annex);
+ }else{
+  content.append(make('p',schoolName,'institution'));
  }
  const heading=make('div','ПРОТОКОЛ','title');
  heading.append(make('p','оцінювання рівня результатів навчання'));
- content.append(heading,
-  make('p','Повне найменування закладу освіти: '+(clean($('institution'))||'…'),'line'),
+ content.append(heading);
+ if(fullForm)content.append(make('p','Повне найменування закладу освіти: '+schoolName,'line'));
+ content.append(
   make('p','Назва навчального предмета (інтегрованого курсу): '+subject,'line'),
   make('p','Вид оцінювання: річне. Клас: '+grade+'.','line'),
   make('p','Особи, які проводили оцінювання:','part'));
