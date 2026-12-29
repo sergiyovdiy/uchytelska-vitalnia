@@ -113,10 +113,10 @@ nav button[aria-pressed=false]:hover{background:#edf3ed}
 .protocolPage .line{margin:1.5mm 0}
 .protocolPage .count{display:flex;gap:12mm;flex-wrap:wrap}
 .protocolPage table{table-layout:fixed;border-collapse:collapse;width:100%;font:inherit}
-.protocolPage th,.protocolPage td{border:1px solid;text-align:center;padding:2mm 1mm}
+.protocolPage th,.protocolPage td{border:1px solid;text-align:center;padding:1.25mm 1mm}
 .protocolPage th{font-size:11pt;font-weight:normal}
 .protocolPage td:nth-child(2){text-align:left;padding-left:2mm}
-.protocolPage .signRow{display:grid;grid-template-columns:31% 25% 1fr;gap:4mm;align-items:end;margin-top:6mm}
+.protocolPage .signRow{display:grid;grid-template-columns:31% 25% 1fr;gap:4mm;align-items:end;margin-top:4mm}
 .protocolPage .signRow span:last-child{text-align:center}
 .protocolPage .signRow i{border-bottom:1px solid;min-height:9mm}
 .protocolPage .signHint{text-align:center;font-size:10pt;margin-top:1mm}
@@ -446,7 +446,7 @@ const students=()=>entries('roster'),members=()=>entries('commission');
 const field=(row,key)=>row.querySelector('.'+key);
 const val=(row,key)=>clean(field(row,key));
 const normalized=s=>s.normalize('NFC').toLocaleLowerCase('uk-UA').replace(/['’ʼ`]/g,'’');
-const fullName=s=>/^[\p{L}][\p{L}\p{M}'’ʼ.\- ]+$/u.test(s)&&s.split(' ').length>=2;
+const fullName=s=>s.split(' ').length>=2&&s.split(' ').every(w=>/^[\p{L}][\p{L}\p{M}'’ʼ.\-]*$/u.test(w));
 const signature=s=>{
  const [family,first]=s.split(' ');
  return [first,family.toLocaleUpperCase('uk-UA')].filter(Boolean).join(' ');
@@ -516,7 +516,7 @@ function updateRows(){
   score.placeholder=$('scale').value==='12'?'1–12':'За шкалою класу';
   score.inputMode=$('scale').value==='12'?'numeric':'text';
   const record={name:val(row,'student'),variant:val(row,'variant'),score:val(row,'score')};
-  (missing?absent:present).push(record);
+  if(record.name||record.variant||record.score||missing)(missing?absent:present).push(record);
  });
  $('attendance').textContent='Присутні: '+present.length+' · Відсутні: '+absent.length;
  return {present,absent};
@@ -600,14 +600,14 @@ function paginate({present,absent}){
   make('p','Початок о '+(time[0]||'…')+' год. '+(time[1]||'…')+' хв.','line'),counts);
  place(dateBlock);
  if(absent.length){
-  let names=make('p','Не з’явилися: ','line');content.append(names);
+  let names=make('p','Відсутні: ','line');content.append(names);
   absent.forEach((person,i)=>{
    const item=make('span',(person.name||'…')+(i===absent.length-1?'.':'; '));
    names.append(item);
    if(!fits()){
     item.remove();
     if(names.children.length===0)names.remove();
-    newPage();names=make('p','Не з’явилися: ','line');content.append(names);names.append(item);
+    newPage();names=make('p','Відсутні: ','line');content.append(names);names.append(item);
    }
   });
  }
