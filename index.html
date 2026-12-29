@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Учительська вітальня — Клопотання</title>
+<title>Учительська вітальня — Клопотання та протоколи</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#292b25;--green:#225847;--brown:#854224;--line:#deded3;--fine:#646960;--paper:#fff;--background:#f5f4ed}
@@ -85,10 +85,54 @@ header,form,.previewBar{display:none}
 body:not(.ready) #sheet{display:none}
 body:not(.ready) #frame::before{content:"Спочатку заповніть форму й перевірте клопотання.";display:block;padding:2cm}
 }
+[hidden]{display:none!important}
+nav{display:flex;gap:6px;align-items:center}
+nav button{background:transparent;padding:9px 14px;font-size:14px}
+nav button[aria-pressed=true]{background:var(--green);color:white}
+nav button[aria-pressed=false]:hover{background:#edf3ed}
+#protocol .entry{margin-top:18px;padding-top:15px;border-top:1px solid var(--line)}
+#protocol .entry .grid{margin-top:9px}
+#protocol .more{width:100%;margin-top:18px;border:1px dashed #aec6b6}
+#protocol .absentLabel{display:flex;gap:9px;align-items:center;cursor:pointer;font-weight:450}
+.absent{width:18px;min-height:18px;margin:0;accent-color:var(--green)}
+#bulk{padding:12px 14px;background:#fafbf7;border-radius:10px;margin:14px 0}
+#bulk summary{font-size:15px}
+#bulk textarea{display:block;font:inherit;width:100%;padding:9px;border:1px solid #c8cec4;border-radius:8px;resize:vertical;margin:10px 0}
+#protocolStatus{color:var(--green)}
+#protocolStatus.bad{color:#983017}
+#pager{gap:8px;font-size:14px}
+#pager button{padding:4px 12px}
+#protocolFrame{position:relative;overflow:hidden;box-shadow:0 3px 20px #35382118,0 1px 3px #35382118;background:white}
+.protocolPage{width:210mm;height:297mm;transform-origin:top left;position:relative;background:white;color:black;font:12pt/1.18 "Times New Roman","Liberation Serif",serif;overflow-wrap:anywhere;padding:20mm 10mm 20mm 30mm}
+.protocolPage .content{display:flow-root}
+.protocolPage .number{position:absolute;top:9mm;left:0;right:0;text-align:center}
+.protocolPage .annex{margin-left:90mm;font-size:11pt;line-height:1.1}
+.protocolPage .title{text-align:center;font-weight:bold;margin:5mm 0 6mm}
+.protocolPage .topic{font-weight:bold;text-align:center;margin:5mm 0 3mm}
+.protocolPage .part{margin-top:4mm}
+.protocolPage .line{margin:1.5mm 0}
+.protocolPage .count{display:flex;gap:12mm;flex-wrap:wrap}
+.protocolPage table{table-layout:fixed;border-collapse:collapse;width:100%;font:inherit}
+.protocolPage th,.protocolPage td{border:1px solid;text-align:center;padding:2mm 1mm}
+.protocolPage th{font-size:11pt;font-weight:normal}
+.protocolPage td:nth-child(2){text-align:left;padding-left:2mm}
+.protocolPage .signRow{display:grid;grid-template-columns:31% 25% 1fr;gap:4mm;align-items:end;margin-top:6mm}
+.protocolPage .signRow span:last-child{text-align:center}
+.protocolPage .signRow i{border-bottom:1px solid;min-height:9mm}
+.protocolPage .signHint{text-align:center;font-size:10pt;margin-top:1mm}
+@media(max-width:940px){.bar{flex-wrap:wrap;justify-content:center;gap:14px;padding-block:18px}.bar nav{width:100%;justify-content:center}.bar nav button{font-size:13px;padding:9px 12px}}
+@media(max-width:540px){#protocol .previewBar{gap:6px}#protocol .actions button{width:100%}#protocol .entry .grid{grid-template-columns:1fr 1fr}#protocol .row{flex-wrap:wrap}}
+@media print{
+#protocolFrame{height:auto!important;box-shadow:none;overflow:visible}
+.protocolPage,.protocolPage[hidden]{display:block!important;transform:none!important;height:296.8mm;break-inside:avoid;break-after:page}
+.protocolPage:last-child{break-after:auto}
+body:not(.protocolReady) #protocolFrame .protocolPage{display:none!important}
+body:not(.protocolReady) #protocolFrame:before{content:"Спочатку заповніть і перевірте протокол.";display:block;padding:2cm}
+}
 </style>
 </head>
 <body>
-<header><div class="bar"><div class="brand"><span class="cup" aria-hidden="true"></span>Учительська вітальня</div><small>Дані залишаються у вашому браузері</small></div></header>
+<header><div class="bar"><div class="brand"><span class="cup" aria-hidden="true"></span>Учительська вітальня</div><nav aria-label="Документи"><button type="button" id="openPetition" aria-pressed="true">Клопотання</button><button type="button" id="openProtocol" aria-pressed="false">Протокол екстернів</button></nav></div></header>
 <main>
 <form id="editor" autocomplete="off" novalidate>
 <h1>Клопотання про визнання результатів підвищення кваліфікації</h1>
@@ -131,6 +175,80 @@ body:not(.ready) #frame::before{content:"Спочатку заповніть ф�
 <div id="frame"><article id="sheet"><div id="letter"></div></article></div>
 </aside>
 </main>
+<main id="protocol" hidden>
+<form id="protocolForm" autocomplete="off" novalidate>
+<h1>Протокол річного оцінювання екстернів</h1>
+<section>
+<h2>Оцінювання</h2>
+<p class="muted note">Додаток 2 до Положення про індивідуальну форму здобуття повної загальної середньої освіти</p>
+<div class="grid">
+<label class="full">Повне найменування закладу освіти<input id="institution" required maxlength="240" value="Перший академічний ліцей міжнародних відносин Черкаської міської територіальної громади"></label>
+<label>Предмет або курс<input id="subject" required maxlength="110" value="Географія"></label>
+<label>Клас<input id="grade" required maxlength="8" placeholder="Наприклад, 8-А"></label>
+<label>Дата проведення<input id="examDate" type="date" required min="2000-01-01"></label>
+<label>Час початку<input id="examTime" required type="time"></label>
+</div>
+</section>
+<section>
+<h2>Комісія</h2>
+<p class="muted note">Спочатку прізвище, потім ім’я та по батькові (за наявності). Біля підпису буде ім’я та ПРІЗВИЩЕ.</p>
+<div id="commission"></div>
+<button type="button" id="addMember" class="more">＋ Додати члена комісії</button>
+</section>
+<section>
+<div class="row"><h2>Учні</h2><span id="attendance" class="muted"></span></div>
+<label class="note">Шкала оцінювання<select id="scale"><option value="12">12-бальна</option><option value="other">Інша шкала · вводити текстом</option></select></label>
+<details id="bulk">
+<summary>Вставити список учнів</summary>
+<p class="muted note">Один учень на рядок. Можна скопіювати з таблиці три стовпці без заголовків: ПІБ, варіант, оцінка. Для відсутніх напишіть «н» у стовпці оцінки.</p>
+<textarea id="pasteList" rows="4" aria-label="Список учнів" placeholder="Прізвище Ім’я По батькові"></textarea>
+<button id="importRows" type="button">Додати до списку</button>
+<p id="pasteError" class="error" role="status"></p>
+</details>
+<div id="roster"></div>
+<button type="button" id="addStudent" class="more">＋ Додати учня</button>
+<p class="muted note">Список і результати не зберігаються. Перед оновленням сторінки збережіть протокол у PDF.</p>
+</section>
+<section>
+<h2>Друк протоколу</h2>
+<p id="protocolStatus" role="status" class="note"></p>
+<div class="actions">
+<button type="submit" class="primary">Друк або збереження в PDF</button>
+<button type="button" id="clearRoster">Новий протокол</button>
+</div>
+<p class="muted note">А4, книжкова орієнтація, масштаб 100%, поля «Немає», без колонтитулів. Підписи ставлять від руки.</p>
+</section>
+</form>
+<aside>
+<div class="row previewBar"><h2>Попередній перегляд</h2>
+<div id="pager" class="row" hidden>
+<button type="button" id="prevPage" aria-label="Попередня сторінка">←</button>
+<span id="pageCount"></span>
+<button type="button" id="nextPage" aria-label="Наступна сторінка">→</button>
+</div></div>
+<div id="protocolFrame"></div>
+</aside>
+</main>
+<template id="memberTemplate">
+<div class="entry">
+<div class="row"><strong></strong><button type="button" class="flat remove">Видалити</button></div>
+<div class="grid">
+<label class="full">ПІБ<input class="member" required maxlength="120" placeholder="Прізвище Ім’я По батькові"></label>
+<label class="full">Посада<input class="position" required maxlength="100" placeholder="Наприклад, учитель географії"></label>
+</div>
+</div>
+</template>
+<template id="studentTemplate">
+<div class="entry">
+<div class="row"><strong></strong><button type="button" class="flat remove">Видалити</button></div>
+<div class="grid">
+<label class="full">ПІБ<input class="student" required maxlength="120" placeholder="Прізвище Ім’я По батькові"></label>
+<label class="full absentLabel"><input type="checkbox" class="absent">Не з’явився / не з’явилася</label>
+<label>№ варіанта<input class="variant" required maxlength="20" placeholder="1"></label>
+<label>Результат<input class="score" required maxlength="36" placeholder="1–12"></label>
+</div>
+</div>
+</template>
 <template id="courseTemplate">
 <div class="course">
 <div class="row"><strong></strong><button class="flat remove" type="button">Видалити</button></div>
@@ -319,5 +437,289 @@ window.addEventListener('beforeprint',update);
 window.addEventListener('pageshow',update);
 reset();
 </script>
+<script>
+/* Річне оцінювання. ПІБ та оцінки не записуються у сховище. */
+(()=>{
+const editor=$('protocolForm'),root=$('protocol'),frame=$('protocolFrame');
+const entries=id=>Array.from($(id).children);
+const students=()=>entries('roster'),members=()=>entries('commission');
+const field=(row,key)=>row.querySelector('.'+key);
+const val=(row,key)=>clean(field(row,key));
+const normalized=s=>s.normalize('NFC').toLocaleLowerCase('uk-UA').replace(/['’ʼ`]/g,'’');
+const fullName=s=>/^[\p{L}][\p{L}\p{M}'’ʼ.\- ]+$/u.test(s)&&s.split(' ').length>=2;
+const signature=s=>{
+ const [family,first]=s.split(' ');
+ return [first,family.toLocaleUpperCase('uk-UA')].filter(Boolean).join(' ');
+};
+const months='січня лютого березня квітня травня червня липня серпня вересня жовтня листопада грудня'.split(' ');
+function examDay(s){
+ const [year,month,day]=s.split('-');
+ return s?Number(day)+' '+months[Number(month)-1]+' '+year+' року':'…';
+}
+function parseList(raw){
+ const rows=raw.split(/\r\n?|\n/).filter(t=>t.trim());
+ if(!rows.length)return 'Вставте хоча б одне ім’я.';
+ const result=[];
+ for(const [i,r] of rows.entries()){
+  const [name,variant='',score='',...extra]=r.split('\t').map(s=>s.trim().replace(/\s+/g,' '));
+  if(!name||name.length>120||variant.length>20||score.length>36||extra.some(Boolean))
+   return 'Перевірте рядок '+(i+1)+': потрібні ПІБ, варіант та оцінка.';
+  const absent=/^(н|відсутній|відсутня|не з’явився|не з’явилася)$/i.test(normalized(score));
+  result.push({name,variant,score:absent?'':score,absent});
+ }
+ return result;
+}
+let attempted=false,valid=false,view=0;
+function addRow(kind,data={},focus=false){
+ const student=kind==='student',container=student?$('roster'):$('commission');
+ const row=$(kind+'Template').content.firstElementChild.cloneNode(true);
+ const input=field(row,kind);
+ input.value=data.name||'';
+ if(student){
+  field(row,'variant').value=data.variant||'';
+  field(row,'score').value=data.score||'';
+  field(row,'absent').checked=!!data.absent;
+ }
+ field(row,'remove').onclick=()=>{
+  if(student&&students().length===1||!student&&members().length<=2)return;
+  row.remove();refresh();
+  $(student?'addStudent':'addMember').focus();
+ };
+ container.append(row);
+ if(focus){refresh();input.focus()}
+}
+function clear(){
+ attempted=false;view=0;
+ $('roster').replaceChildren();
+ $('pasteList').value=$('pasteError').textContent='';
+ $('bulk').open=false;
+ $('grade').value=$('examDate').value=$('examTime').value='';
+ addRow('student');
+ refresh();
+}
+function updateRows(){
+ members().forEach((row,i)=>{
+  row.querySelector('strong').textContent=i?'Член комісії '+i:'Голова комісії';
+  field(row,'remove').hidden=i===0||members().length<=2;
+ });
+ const present=[],absent=[];
+ students().forEach((row,i)=>{
+  row.querySelector('strong').textContent='Учень '+(i+1);
+  field(row,'remove').hidden=students().length===1;
+  const missing=field(row,'absent').checked;
+  for(const prop of ['variant','score']){
+   const input=field(row,prop);
+   input.disabled=missing;
+   input.parentNode.hidden=missing;
+  }
+  const score=field(row,'score');
+  score.placeholder=$('scale').value==='12'?'1–12':'За шкалою класу';
+  score.inputMode=$('scale').value==='12'?'numeric':'text';
+  const record={name:val(row,'student'),variant:val(row,'variant'),score:val(row,'score')};
+  (missing?absent:present).push(record);
+ });
+ $('attendance').textContent='Присутні: '+present.length+' · Відсутні: '+absent.length;
+ return {present,absent};
+}
+function validate(){
+ const errors=[],seen=new Set();
+ $('examDate').max=today();
+ for(const el of editor.querySelectorAll('input[required]')){
+  const value=clean(el);
+  let msg='';
+  if(!el.disabled){
+   if(!value)msg='Заповніть поле.';
+   else if(!el.validity.valid||el.id==='examDate'&&value>today())msg='Перевірте дату або час проведення.';
+   else if(el.id==='grade'&&!/^(?:[1-9]|1[0-2])(?:\s*[-–]?\s*[а-щьюяєіїґ])?$/iu.test(value))msg='Укажіть клас від 1 до 12, наприклад 8-А.';
+   else if(el.matches('.student,.member')){
+    const key=el.className+normalized(value);
+    if(!fullName(value))msg='Укажіть прізвище й ім’я.';
+    else if(seen.has(key))msg='Це ім’я вже є в списку. Перевірте запис.';
+    else seen.add(key);
+   }else if(el.matches('.score')&&$('scale').value==='12'&&!/^(?:[1-9]|1[0-2])$/.test(value))msg='Уведіть цілий бал від 1 до 12.';
+  }
+  if(msg)errors.push(el);
+  let help=el.parentNode.querySelector('.error');
+  if(!help){help=make('span','','error');el.after(help)}
+  const show=msg&&(attempted||value||el.validity.badInput);
+  el.setAttribute('aria-invalid',show?'true':'false');
+  help.textContent=show?msg:'';
+ }
+ return errors;
+}
+function resultTable(){
+ const table=make('table'),head=table.createTHead().insertRow();
+ ['№ з/п','Прізвище, ім’я, по батькові (за наявності) здобувача освіти','№ диктанту, тесту, варіанта, завдання тощо','Результати оцінювання за шкалою, що застосовується у відповідному класі'].forEach((s,i)=>{
+  const th=make('th',s);th.scope='col';th.style.width=[8,47,19,26][i]+'%';head.append(th);
+ });
+ return table;
+}
+function signatures(team){
+ const block=make('div','','signatures');
+ team.forEach((m,i)=>{
+  const line=make('div','','signRow'),hint=make('div','','signRow signHint');
+  line.append(make('span',i===0?'Голова комісії':i===1?'Члени комісії:':''),make('i'),make('span',signature(m.name)||'…'));
+  hint.append(make('span'),make('span','(підпис)'),make('span','(власне ім’я ПРІЗВИЩЕ)'));
+  block.append(line,hint);
+ });
+ return block;
+}
+function paginate({present,absent}){
+ const team=members().map(row=>({name:val(row,'member'),job:val(row,'position')}));
+ const subject=clean($('subject'))||'…',grade=clean($('grade')).toLocaleUpperCase('uk-UA')||'…';
+ const pages=[];
+ frame.replaceChildren();
+ let content;
+ function newPage(){
+  const page=make('article','','protocolPage');
+  content=make('div','','content');
+  page.append(content);frame.append(page);pages.push(page);
+  if(pages.length>1)page.prepend(make('span',String(pages.length),'number'));
+ }
+ newPage();
+ const height=frame.firstChild.clientHeight-Math.ceil(40*96/25.4)-4;
+ const fits=()=>content.offsetHeight<=height;
+ function place(el){
+  content.append(el);
+  if(!fits()){newPage();content.append(el)}
+ }
+ const annex=make('div','','annex');
+ annex.append(make('p','Додаток 2'),make('p','до Положення про індивідуальну форму здобуття повної загальної середньої освіти'),make('p','(пункт 4 розділу ІІ)'));
+ const heading=make('div','ПРОТОКОЛ','title');
+ heading.append(make('p','оцінювання рівня результатів навчання'));
+ content.append(annex,heading,
+  make('p','Повне найменування закладу освіти: '+(clean($('institution'))||'…'),'line'),
+  make('p','Назва навчального предмета (інтегрованого курсу): '+subject,'line'),
+  make('p','Вид оцінювання: річне. Клас: '+grade+'.','line'),
+  make('p','Особи, які проводили оцінювання:','part'));
+ team.forEach((m,i)=>place(make('p',(i===0?'Голова комісії: ':i===1?'Члени комісії: ':'')+(m.name||'…')+', '+(m.job||'…'),'line')));
+ const dateBlock=make('div','','part'),time=$('examTime').value.split(':');
+ const counts=make('div','','count');
+ counts.append(make('span','Особи, які з’явилися: '+present.length),make('span','Не з’явилися: '+absent.length));
+ dateBlock.append(make('p','Дата проведення оцінювання: '+examDay($('examDate').value),'line'),
+  make('p','Початок о '+(time[0]||'…')+' год. '+(time[1]||'…')+' хв.','line'),counts);
+ place(dateBlock);
+ if(absent.length){
+  let names=make('p','Не з’явилися: ','line');content.append(names);
+  absent.forEach((person,i)=>{
+   const item=make('span',(person.name||'…')+(i===absent.length-1?'.':'; '));
+   names.append(item);
+   if(!fits()){
+    item.remove();
+    if(names.children.length===0)names.remove();
+    newPage();names=make('p','Не з’явилися: ','line');content.append(names);names.append(item);
+   }
+  });
+ }
+ const signs=signatures(team);
+ let results,body;
+ function table(){
+  results=make('div');
+  const table=resultTable();body=table.createTBody();
+  results.append(make('p','РЕЗУЛЬТАТИ ОЦІНЮВАННЯ','topic'),table);
+  content.append(results);
+ }
+ table();
+ const items=present.length?present:[{name:'—',variant:'—',score:'—'}];
+ items.forEach((r,i)=>{
+  const row=make('tr');
+  [present.length?String(i+1):'—',r.name||'…',r.variant||'…',r.score||'…'].forEach(s=>row.append(make('td',s)));
+  body.append(row);
+  if(i===items.length-1)content.append(signs);
+  if(!fits()){
+   row.remove();signs.remove();
+   if(!body.rows.length)results.remove();
+   newPage();table();body.append(row);
+   if(i===items.length-1)content.append(signs);
+  }
+ });
+ // Для незвично великої комісії переносимо підписи цілими блоками.
+ if(!fits()){
+  signs.remove();newPage();
+  const rows=Array.from(signs.children);
+  while(rows.length){
+   const pair=make('div');pair.append(rows.shift(),rows.shift());place(pair);
+  }
+ }
+ return pages.every(p=>p.querySelector('.content').offsetHeight<=height);
+}
+function preview(){
+ const pages=Array.from(frame.children);
+ if(!pages.length||root.hidden)return;
+ view=Math.min(Math.max(0,view),pages.length-1);
+ const factor=frame.clientWidth/pages[0].offsetWidth;
+ pages.forEach((page,i)=>{
+  page.style.transform='scale('+factor+')';
+  page.hidden=i!==view;
+ });
+ frame.style.height=pages[view].offsetHeight*factor+'px';
+ $('pager').hidden=pages.length===1;
+ $('pageCount').textContent=(view+1)+' / '+pages.length;
+ $('prevPage').disabled=!view;$('nextPage').disabled=view===pages.length-1;
+}
+function refresh(){
+ if(root.hidden)return [];
+ const roster=updateRows(),errors=validate(),fits=paginate(roster);
+ preview();
+ const pending=!!$('pasteList').value.trim();
+ valid=!errors.length&&fits&&!pending;
+ document.body.classList.toggle('protocolReady',valid);
+ $('protocolStatus').className=valid?'':'bad';
+ $('protocolStatus').textContent=pending?'Додайте вставлений список або очистьте поле.':errors.length?'Заповніть або виправте поля: '+errors.length+'.':!fits?'Текст не вміщується. Скоротіть надто довгі записи.':'Готово до друку. Аркушів А4: '+frame.children.length+'.';
+ return errors;
+}
+$('addStudent').onclick=()=>addRow('student',{},true);
+$('addMember').onclick=()=>addRow('member',{},true);
+$('prevPage').onclick=()=>{view--;preview()};
+$('nextPage').onclick=()=>{view++;preview()};
+$('clearRoster').onclick=()=>{
+ if(confirm('Очистити список, клас, дату й час? Заклад, предмет, шкала та склад комісії залишаться.')){
+  clear();$('grade').focus();
+ }
+};
+$('importRows').onclick=()=>{
+ const rows=parseList($('pasteList').value);
+ if(typeof rows==='string'){$('pasteError').textContent=rows;return}
+ const first=students()[0];
+ if(students().length===1&&!['student','variant','score'].some(k=>val(first,k))&&!field(first,'absent').checked)first.remove();
+ rows.forEach(r=>addRow('student',r));
+ $('pasteList').value=$('pasteError').textContent='';
+ $('bulk').open=false;
+ refresh();
+ field(students()[students().length-rows.length],'student').focus();
+};
+editor.addEventListener('input',e=>{
+ if(e.target.id==='pasteList')$('pasteError').textContent='';
+ refresh();
+});
+editor.addEventListener('change',refresh);
+editor.addEventListener('submit',e=>{
+ e.preventDefault();attempted=true;
+ const errors=refresh();
+ if($('pasteList').value.trim()){$('bulk').open=true;$('pasteList').focus()}
+ else if(errors.length)errors[0].focus();
+ else if(valid)window.print();
+});
+for(let i=0;i<3;i++)addRow('member');
+clear();
+const petition=form.closest('main');
+function switchTool(){
+ const protocol=location.hash==='#protocol';
+ petition.hidden=protocol;root.hidden=!protocol;
+ $('openProtocol').setAttribute('aria-pressed',String(protocol));
+ $('openPetition').setAttribute('aria-pressed',String(!protocol));
+ if(protocol)refresh();
+ else{update();resize()}
+}
+$('openProtocol').onclick=()=>{location.hash='protocol'};
+$('openPetition').onclick=()=>{location.hash='petition'};
+window.addEventListener('hashchange',()=>{switchTool();window.scrollTo(0,0)});
+window.addEventListener('beforeprint',refresh);
+window.addEventListener('pageshow',switchTool);
+new ResizeObserver(preview).observe(frame);
+switchTool();
+})();
+</script>
 </body>
 </html>
+
