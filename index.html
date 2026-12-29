@@ -55,9 +55,12 @@ aside{min-width:0;align-self:start;position:sticky;top:20px}
 #frame{position:relative;overflow:hidden;background:#fff;box-shadow:0 3px 20px #35382118,0 1px 3px #35382118}
 #sheet{width:210mm;height:297mm;padding:20mm 10mm 20mm 30mm;transform-origin:0 0;background:white;color:#000;font:12pt/1.32 "Times New Roman","Liberation Serif",serif;overflow-wrap:anywhere;overflow:hidden}
 #letter{display:flow-root}
-.address{text-align:right;line-height:1.2}
-.address .nameLine{margin-top:.6em}
-.address .sender{margin-top:1.8em}
+/* Адресат: відступ від лівого поля 90 мм, довжина рядка до 73 мм.
+   Одинарний інтервал у блоці, 1,5 між окремими складовими. */
+.address{margin-left:90mm;width:73mm;text-align:left;line-height:normal}
+.address p{margin:0}
+.address .addressee,.address .sender{margin-top:.58em;margin-top:.5lh}
+
 .heading{text-align:center;margin:3em 0 1.98em;font-weight:bold}
 .body{text-indent:10mm;text-align:justify}
 ol{margin:0;padding-left:1.25cm;list-style:decimal}
@@ -262,9 +265,13 @@ function update(){
  $('total').textContent=sum?volume:'';
  const val=id=>clean($(id))||'…';
  const address=make('div','','address');
- const school=val('school').replace(/(міжнародних відносин) (Черкаської)/,'$1\n$2');
- for(const line of ['Голові педагогічної ради',...school.split('\n')])address.append(make('p',line));
- address.append(make('p',nameLine('headName'),'nameLine'),make('p',val('job'),'sender'),make('p',nameLine('person'),'nameLine'));
+ address.append(
+  make('p','Голові педагогічної ради'),
+  make('p',val('school')),
+  make('p',nameLine('headName'),'addressee'),
+  make('p',val('job'),'sender'),
+  make('p',nameLine('person'))
+ );
  const head=make('div','КЛОПОТАННЯ','heading');
  head.append(make('p','про визнання результатів підвищення кваліфікації'));
  const intro=make('p','Відповідно до пунктів 24 і 25 Порядку підвищення кваліфікації педагогічних і науково-педагогічних працівників, затвердженого постановою Кабінету Міністрів України від 21 серпня 2019 р. № 800, прошу визнати у '+val('year')+' році результати підвищення кваліфікації за такими документами:','body');
