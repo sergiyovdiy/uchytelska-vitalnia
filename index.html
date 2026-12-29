@@ -107,7 +107,9 @@ nav button[aria-pressed=false]:hover{background:#edf3ed}
 .protocolPage .content{display:flow-root}
 .protocolPage .number{position:absolute;top:9mm;left:0;right:0;text-align:center}
 .protocolPage .annex{margin-left:90mm;font-size:11pt;line-height:1.1}
-.protocolPage .title{text-align:center;font-weight:bold;margin:5mm 0 6mm}
+.protocolPage .title{text-align:center;font-weight:bold;margin:0 0 6mm}
+.protocolPage .annex+.title{margin-top:5mm}
+#showAnnex{width:18px;min-height:18px;margin:0;accent-color:var(--green)}
 .protocolPage .topic{font-weight:bold;text-align:center;margin:5mm 0 3mm}
 .protocolPage .part{margin-top:4mm}
 .protocolPage .line{margin:1.5mm 0}
@@ -180,7 +182,6 @@ body:not(.protocolReady) #protocolFrame:before{content:"Спочатку зап�
 <h1>Протокол річного оцінювання екстернів</h1>
 <section>
 <h2>Оцінювання</h2>
-<p class="muted note">Додаток 2 до Положення про індивідуальну форму здобуття повної загальної середньої освіти</p>
 <div class="grid">
 <label class="full">Повне найменування закладу освіти<input id="institution" required maxlength="240" value="Перший академічний ліцей міжнародних відносин Черкаської міської територіальної громади"></label>
 <label>Предмет або курс<input id="subject" required maxlength="110" value="Географія"></label>
@@ -211,6 +212,7 @@ body:not(.protocolReady) #protocolFrame:before{content:"Спочатку зап�
 </section>
 <section>
 <h2>Друк протоколу</h2>
+<label class="note absentLabel"><input type="checkbox" id="showAnnex">Друкувати позначку «Додаток 2» над заголовком</label>
 <p id="protocolStatus" role="status" class="note"></p>
 <div class="actions">
 <button type="submit" class="primary">Друк або збереження в PDF</button>
@@ -583,11 +585,14 @@ function paginate({present,absent}){
   content.append(el);
   if(!fits()){newPage();content.append(el)}
  }
- const annex=make('div','','annex');
- annex.append(make('p','Додаток 2'),make('p','до Положення про індивідуальну форму здобуття повної загальної середньої освіти'),make('p','(пункт 4 розділу ІІ)'));
+ if($('showAnnex').checked){
+  const annex=make('div','','annex');
+  annex.append(make('p','Додаток 2'),make('p','до Положення про індивідуальну форму здобуття повної загальної середньої освіти'),make('p','(пункт 4 розділу ІІ)'));
+  content.append(annex);
+ }
  const heading=make('div','ПРОТОКОЛ','title');
  heading.append(make('p','оцінювання рівня результатів навчання'));
- content.append(annex,heading,
+ content.append(heading,
   make('p','Повне найменування закладу освіти: '+(clean($('institution'))||'…'),'line'),
   make('p','Назва навчального предмета (інтегрованого курсу): '+subject,'line'),
   make('p','Вид оцінювання: річне. Клас: '+grade+'.','line'),
