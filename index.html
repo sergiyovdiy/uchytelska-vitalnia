@@ -53,19 +53,22 @@ aside{min-width:0;align-self:start;position:sticky;top:20px}
 .previewBar{margin-bottom:14px}
 #total{font-weight:650;font-size:14px;color:var(--green)}
 #frame{position:relative;overflow:hidden;background:#fff;box-shadow:0 3px 20px #35382118,0 1px 3px #35382118}
-#sheet{width:210mm;height:297mm;padding:12.5mm 15mm 15mm 20mm;transform-origin:0 0;background:white;color:#000;font:12pt/1.32 "Times New Roman","Liberation Serif",serif;overflow-wrap:anywhere;overflow:hidden}
+#sheet{width:210mm;height:297mm;padding:20mm 10mm 20mm 30mm;transform-origin:0 0;background:white;color:#000;font:12pt/1.32 "Times New Roman","Liberation Serif",serif;overflow-wrap:anywhere;overflow:hidden}
 #letter{display:flow-root}
-.address{text-align:right}
-.heading{text-align:center;margin:4em 0 1.32em;font-weight:bold}
-.body{text-indent:1.23em;text-align:justify}
+.address{text-align:right;line-height:1.2}
+.address .nameLine{margin-top:.6em}
+.address .sender{margin-top:1.8em}
+.heading{text-align:center;margin:3em 0 1.98em;font-weight:bold}
+.body{text-indent:10mm;text-align:justify}
 ol{margin:0;padding-left:1.25cm;list-style:decimal}
 li{padding-left:3mm;text-align:justify}
-.end{margin-top:4em;font-weight:bold}
+.end{margin-top:1.98em;font-weight:bold}
 .sign{display:grid;grid-template-columns:28% 24% 48%;text-align:center;align-items:end;margin-top:3em}
 .sign small{font:10pt/1.25 "Times New Roman","Liberation Serif",serif;color:#000;align-self:start}
-.sign i{width:30mm;border-bottom:1px solid;justify-self:center}
+.sign i{width:30mm;min-height:15mm;border-bottom:1px solid;justify-self:center}
 #sheet.compact .heading{margin-top:1.5em}
-#sheet.compact .end{margin-top:1.4em}
+#sheet.compact .end{margin-top:1.5em}
+#sheet.compact .heading{margin-bottom:1.5em}
 #sheet.compact .sign{margin-top:2em}
 #sheet .blank{color:#888}
 @media(max-width:940px){main{grid-template-columns:1fr;max-width:730px}aside{position:static}.bar{max-width:730px}.bar small{display:none}}
@@ -85,16 +88,16 @@ body:not(.ready) #frame::before{content:"Спочатку заповніть ф�
 <header><div class="bar"><div class="brand"><span class="cup" aria-hidden="true"></span>Учительська вітальня</div><small>Дані залишаються у вашому браузері</small></div></header>
 <main>
 <form id="editor" autocomplete="off" novalidate>
-<h1>Клопотання про зарахування підвищення кваліфікації</h1>
+<h1>Клопотання про визнання результатів підвищення кваліфікації</h1>
 <details id="profile" open>
 <summary>Заявник і адресат</summary>
 <div class="grid">
 <label class="full">Заклад освіти (у родовому відмінку)<input id="school" required maxlength="240" value="Першого академічного ліцею міжнародних відносин Черкаської міської територіальної громади"></label>
-<label class="full">ПІБ голови педради (кому?)<input id="headName" required maxlength="120" placeholder="Наприклад, Коваль Олені Іванівні"></label>
+<label class="full">Ім’я та прізвище голови педради (кому?)<input id="headName" required maxlength="120" placeholder="Наприклад, Олені Коваль"></label>
 <label class="full">Посада (кого?)<input id="job" required maxlength="120" placeholder="учителя географії"></label>
-<label class="full">Ваше ПІБ (кого?)<input id="person" required maxlength="120" placeholder="Наприклад, Коваля Івана Петровича"></label>
-<label>Ім’я для підпису<input id="first" required maxlength="50" placeholder="Ім’я"></label>
-<label>Прізвище для підпису<input id="last" required maxlength="70" placeholder="Прізвище"></label>
+<label class="full">Ваше ім’я та прізвище (кого?)<input id="person" required maxlength="120" placeholder="Наприклад, Івана Коваля"></label>
+<label>Ім’я біля підпису<input id="first" required maxlength="50" placeholder="Ім’я"></label>
+<label>Прізвище біля підпису<input id="last" required maxlength="70" placeholder="Прізвище"></label>
 </div>
 <label class="note"><input id="save" type="checkbox">Запам’ятати ці дані на цьому пристрої</label>
 <small id="storage" role="status"></small>
@@ -142,6 +145,12 @@ body:not(.ready) #frame::before{content:"Спочатку заповніть ф�
 const $=id=>document.getElementById(id);
 const fields=['school','headName','job','person','first','last'];
 const key='uchytelska-vitalnia:profile:v1';
+let verifyNames=false;
+const nameLine=id=>{
+ const parts=clean($(id)).split(' ');
+ const family=parts.pop();
+ return [parts.join(' '),family.toLocaleUpperCase('uk-UA')].filter(Boolean).join(' ')||'…';
+};
 const form=$('editor'), sheet=$('sheet'), letter=$('letter');
 const clean=e=>e.value.trim().replace(/\s+/g,' ');
 const courses=()=>[...document.querySelectorAll('.course')];
@@ -155,7 +164,9 @@ function store(){
  try{
   if($('save').checked) localStorage.setItem(key,JSON.stringify(fields.map(id=>$(id).value)));
   else localStorage.removeItem(key);
-  $('storage').textContent=$('save').checked?'Збережено в цьому браузері.':'';
+  if($('save').checked&&!verifyNames) localStorage.setItem(key+':format','name-first');
+  else localStorage.removeItem(key+':format');
+  $('storage').textContent=verifyNames?'Перевірте порядок імен у шапці.':$('save').checked?'Збережено в цьому браузері.':'';
  }catch{
   $('storage').textContent='Не вдалося змінити локальне сховище. Перевірте налаштування браузера.';
  }
@@ -166,6 +177,11 @@ try{
   fields.forEach((id,i)=>$(id).value=data[i]);
   $('save').checked=true;
   $('profile').open=fields.some(id=>!clean($(id)));
+  if(!localStorage.getItem(key+':format')){
+   $('profile').open=true;
+   verifyNames=true;
+   $('storage').textContent='Перевірте збережені дані: у шапці спочатку ім’я, потім прізвище, без по батькові.';
+  }
  }
 }catch{$('storage').textContent='Збережений профіль недоступний.'}
 let submitted=false,reviewKey='',ready=false;
@@ -203,6 +219,9 @@ function update(){
    msg=el.type==='date'?'Перевірте дату.':'Перевірте значення.';
   }
   if(el.classList.contains('hours')&&value&&(!/^\d{1,4}([.,]\d{1,2})?$/.test(value)||Number(value.replace(',','.'))<=0))msg='Введіть від 0,01 до 9999,99 год.';
+  if(['person','headName'].includes(el.id)&&value&&value.split(' ').length!==2)msg='Укажіть ім’я, потім прізвище, без по батькові.';
+  if(el.id==='person'&&value&&clean($('first'))&&value.split(' ').length===2&&value.split(' ')[1].toLocaleLowerCase('uk-UA')===clean($('first')).toLocaleLowerCase('uk-UA'))msg='Перевірте порядок: спочатку ім’я, потім прізвище.';
+  if(verifyNames&&el.id==='headName'&&!msg)msg='Перевірте порядок у шапці та повторно введіть ім’я й прізвище голови педради.';
   if(el.id==='date'&&value>now)msg='Дата подання ще не настала.';
   if(el.classList.contains('issued')&&value&&(value>now||date&&value>date))msg='Дата видачі не може бути пізнішою за дату подання або сьогодні.';
   if(msg)errors.push(el);
@@ -244,17 +263,18 @@ function update(){
  const val=id=>clean($(id))||'…';
  const address=make('div','','address');
  const school=val('school').replace(/(міжнародних відносин) (Черкаської)/,'$1\n$2');
- for(const line of ['Голові педагогічної ради',...school.split('\n'),val('headName'),val('job'),val('person')])address.append(make('p',line));
+ for(const line of ['Голові педагогічної ради',...school.split('\n')])address.append(make('p',line));
+ address.append(make('p',nameLine('headName'),'nameLine'),make('p',val('job'),'sender'),make('p',nameLine('person'),'nameLine'));
  const head=make('div','КЛОПОТАННЯ','heading');
- head.append(make('p','про зарахування підвищення кваліфікації'));
- const intro=make('p','Відповідно до законів України «Про освіту», «Порядку підвищення кваліфікації педагогічних і науково-педагогічних працівників» (постанова Кабінету Міністрів України від 21 серпня 2019 р. № 800).','body');
- const request=make('p','Визнати результати підвищення кваліфікації у '+val('year')+' році:','body');
+ head.append(make('p','про визнання результатів підвищення кваліфікації'));
+ const intro=make('p','Відповідно до пунктів 24 і 25 Порядку підвищення кваліфікації педагогічних і науково-педагогічних працівників, затвердженого постановою Кабінету Міністрів України від 21 серпня 2019 р. № 800, прошу визнати у '+val('year')+' році результати підвищення кваліфікації за такими документами:','body');
+ 
  const copy=types.size>1?'копії документів':types.has('Сертифікат')?(list.length===1?'копія сертифіката':'копії сертифікатів'):(list.length===1?'копія свідоцтва':'копії свідоцтв');
  const signature=make('div','','sign');
  signature.append(make('span',dateText(date)||'…'),make('i'),make('span',val('first')+' '+val('last').toLocaleUpperCase('uk-UA')),make('small','(дата)'),make('small','(підпис)'),make('small','(ім’я, прізвище педагогічного працівника)'));
- letter.replaceChildren(address,head,intro,request,ol,make('p','Загальний обсяг: '+(sum?volume:'…')+'.','end'),make('p','Додаток: '+copy+' про підвищення кваліфікації на '+val('pages')+' арк.'),signature);
+ letter.replaceChildren(address,head,intro,ol,make('p','Загальний обсяг: '+(sum?volume:'…')+'.','end'),make('p','Додаток: '+copy+' про підвищення кваліфікації на '+val('pages')+' арк.'),signature);
  sheet.classList.remove('compact');
- const fits=()=>letter.offsetHeight<sheet.clientHeight-112;
+ const fits=()=>letter.offsetHeight<=sheet.clientHeight-Math.ceil(40*96/25.4)-3;
  if(!fits())sheet.classList.add('compact');
  const overflow=!fits();
  const dates=JSON.stringify([year,date,list.map(el=>[el.querySelector('.issued').value,el.querySelector('.name').value]),warnings]);
@@ -268,6 +288,7 @@ function update(){
  return errors;
 }
 form.addEventListener('input',e=>{
+ if(verifyNames&&e.target.id==='headName')verifyNames=false;
  if(e.target.id==='save'||$('save').checked&&fields.includes(e.target.id))store();
  update();
 });
